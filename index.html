@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pusat Monitoring RC Telemetri dan Inkubator</title>
+<style>
+  :root{
+    --merah-tua:#7a1021;
+    --merah:#a3192c;
+    --merah-terang:#c9283f;
+    --emas:#d4af6a;
+    --krem:#fff7ef;
+    --sakura:#ffd9e2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Segoe UI",system-ui,sans-serif;
+    height:100dvh;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.06), transparent 40%),
+      linear-gradient(160deg,var(--merah-tua) 0%, var(--merah) 55%, var(--merah-terang) 100%);
+  }
+
+  #gerbang{
+    position:relative;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    text-align:center;
+    overflow:hidden;
+  }
+
+  #gerbang::before{
+    content:"";
+    position:absolute;
+    width:140vmax;height:140vmax;
+    top:-70vmax;left:50%;
+    transform:translateX(-50%);
+    background:radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 60%);
+    pointer-events:none;
+  }
+
+  .torii{ font-size:2.4rem; margin-bottom:6px; filter:drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
+
+  .judul-jp{ color:var(--emas); letter-spacing:.3em; font-size:.95rem; margin:0 0 4px; text-shadow:0 1px 3px rgba(0,0,0,.4); }
+
+  h1.judul-utama{
+    color:var(--krem);
+    font-size:clamp(1.4rem,4vw,2.3rem);
+    margin:0 0 6px;
+    font-weight:700;
+    text-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+
+  .subjudul{ color:var(--sakura); font-size:.95rem; margin:0 0 42px; opacity:.9; }
+
+  .kartu-wadah{ display:flex; gap:28px; flex-wrap:wrap; justify-content:center; z-index:2; }
+
+  .kartu-alat{
+    position:relative;
+    width:220px;
+    padding:28px 20px 24px;
+    border-radius:18px;
+    border:1px solid rgba(212,175,106,.55);
+    background:linear-gradient(180deg, rgba(255,247,239,.1), rgba(255,247,239,.03));
+    backdrop-filter:blur(6px);
+    color:var(--krem);
+    cursor:pointer;
+    font-family:inherit;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+  }
+  .kartu-alat:hover, .kartu-alat:focus-visible{
+    transform:translateY(-6px);
+    border-color:var(--emas);
+    background:linear-gradient(180deg, rgba(255,247,239,.18), rgba(255,247,239,.06));
+    box-shadow:0 14px 30px rgba(0,0,0,.35);
+    outline:none;
+  }
+  .kartu-alat:active{ transform:translateY(-2px) scale(.98); }
+
+  .ikon-alat{ font-size:2.6rem; display:block; margin-bottom:14px; filter:drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+  .nama-alat{ font-size:1.05rem; font-weight:700; margin:0 0 6px; letter-spacing:.02em; }
+  .ket-alat{ font-size:.78rem; color:var(--sakura); opacity:.85; margin:0; }
+  .garis-emas{ width:46px; height:2px; background:var(--emas); margin:14px auto 14px; opacity:.8; }
+
+  footer.jejak{ margin-top:46px; color:rgba(255,247,239,.55); font-size:.72rem; letter-spacing:.08em; z-index:2; }
+
+  .sakura{
+    position:absolute; top:-10%;
+    pointer-events:none; user-select:none;
+    animation:jatuh linear infinite, goyang ease-in-out infinite;
+    will-change:transform; z-index:1;
+  }
+  @keyframes jatuh{ from{ top:-10%; } to{ top:110%; } }
+  @keyframes goyang{ 0%,100%{ margin-left:0; } 50%{ margin-left:40px; } }
+
+  #monitoring{ display:none; flex-direction:column; height:100%; }
+  #monitoring.aktif{ display:flex; }
+
+  header.bar{
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    padding:10px 14px; color:var(--krem);
+    background:linear-gradient(90deg,var(--merah-tua),var(--merah));
+    border-bottom:2px solid var(--emas);
+  }
+  .btn-kembali{
+    font:600 .85rem inherit; padding:8px 14px;
+    border:1px solid var(--emas); border-radius:8px;
+    background:transparent; color:var(--krem); cursor:pointer;
+  }
+  .btn-kembali:hover{ background:rgba(255,255,255,.1); }
+  header.bar h2{ font-size:1rem; margin:0 auto 0 0; letter-spacing:.02em; }
+  main.konten{ flex:1; min-height:0; }
+  iframe{ width:100%; height:100%; border:0; display:block; background:#fff; }
+  iframe[hidden]{ display:none; }
+
+  @media (prefers-reduced-motion: reduce){ .sakura{ animation:none; display:none; } }
+</style>
+</head>
+<body>
+
+<section id="gerbang">
+  <div class="torii">⛩️</div>
+  <p class="judul-jp">監 視 セ ン タ ー</p>
+  <h1 class="judul-utama">Pusat Monitoring</h1>
+  <p class="subjudul">Pilih alat yang ingin Anda pantau</p>
+
+  <div class="kartu-wadah">
+    <button type="button" class="kartu-alat" data-alat="rc">
+      <span class="ikon-alat">🚗</span>
+      <p class="nama-alat">Mobil RC</p>
+      <div class="garis-emas"></div>
+      <p class="ket-alat">Telemetri &amp; Kendali</p>
+    </button>
+
+    <button type="button" class="kartu-alat" data-alat="inkubator">
+      <span class="ikon-alat">🥚</span>
+      <p class="nama-alat">Inkubator</p>
+      <div class="garis-emas"></div>
+      <p class="ket-alat">Suhu &amp; Kelembapan</p>
+    </button>
+  </div>
+
+  <footer class="jejak">桜 &middot; SAKURA MONITORING SYSTEM</footer>
+</section>
+
+<section id="monitoring">
+  <header class="bar">
+    <button type="button" class="btn-kembali" id="btnKembali">← Kembali</button>
+    <h2 id="judulAlat">Monitoring</h2>
+  </header>
+  <main class="konten">
+    <iframe id="rc" title="Monitoring Mobil RC" data-src="rc/index.html" hidden></iframe>
+    <iframe id="inkubator" title="Monitoring Inkubator" data-src="inkubator/index.html" hidden></iframe>
+  </main>
+</section>
+
+<script>
+  (function buatSakura(){
+    const wadah = document.getElementById('gerbang');
+    const jumlah = 18;
+    for(let i=0;i<jumlah;i++){
+      const kel = document.createElement('span');
+      kel.className = 'sakura';
+      kel.textContent = '🌸';
+      const kiri = Math.random()*100;
+      const durasiJatuh = 8 + Math.random()*10;
+      const durasiGoyang = 3 + Math.random()*3;
+      const tunda = Math.random()*10;
+      const ukuran = 0.8 + Math.random()*1;
+      kel.style.left = kiri + 'vw';
+      kel.style.fontSize = ukuran + 'rem';
+      kel.style.opacity = 0.5 + Math.random()*0.5;
+      kel.style.animationDuration = durasiJatuh + 's, ' + durasiGoyang + 's';
+      kel.style.animationDelay = '-' + tunda + 's, -' + (Math.random()*durasiGoyang) + 's';
+      wadah.appendChild(kel);
+    }
+  })();
+
+  const namaTampilan = { rc:'Monitoring Mobil RC', inkubator:'Monitoring Inkubator' };
+
+  function bukaMonitoring(nama){
+    document.getElementById('gerbang').style.display = 'none';
+    const mon = document.getElementById('monitoring');
+    mon.classList.add('aktif');
+    document.querySelectorAll('#monitoring iframe').forEach(f=>{
+      f.hidden = f.id !== nama;
+      if(!f.hidden && !f.src) f.src = f.dataset.src;
+    });
+    document.getElementById('judulAlat').textContent = namaTampilan[nama] || 'Monitoring';
+    history.replaceState(null,'','#'+nama);
+  }
+
+  function kembaliKeGerbang(){
+    document.getElementById('monitoring').classList.remove('aktif');
+    document.getElementById('gerbang').style.display = 'flex';
+    history.replaceState(null,'','#');
+  }
+
+  document.querySelectorAll('.kartu-alat').forEach(b=>{
+    b.onclick = () => bukaMonitoring(b.dataset.alat);
+  });
+  document.getElementById('btnKembali').onclick = kembaliKeGerbang;
+
+  if(location.hash === '#rc' || location.hash === '#inkubator'){
+    bukaMonitoring(location.hash.slice(1));
+  }
+</script>
+</body>
+</html>
