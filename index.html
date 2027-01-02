@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pusat Monitoring RC Telemetri dan Inkubator</title>
+<title>Pusat Monitoring RC, Inkubator &amp; Sensor Udara Mikro</title>
 <style>
   :root{
     --merah-tua:#7a1021;
@@ -33,7 +33,8 @@
     justify-content:center;
     padding:24px;
     text-align:center;
-    overflow:hidden;
+    overflow-x:hidden;
+    overflow-y:auto;
   }
 
   #gerbang::before{
@@ -60,7 +61,7 @@
 
   .subjudul{ color:var(--sakura); font-size:.95rem; margin:0 0 42px; opacity:.9; }
 
-  .kartu-wadah{ display:flex; gap:28px; flex-wrap:wrap; justify-content:center; z-index:2; }
+  .kartu-wadah{ display:flex; gap:28px; flex-wrap:wrap; justify-content:center; z-index:2; max-width:760px; }
 
   .kartu-alat{
     position:relative;
@@ -146,6 +147,13 @@
       <div class="garis-emas"></div>
       <p class="ket-alat">Suhu &amp; Kelembapan</p>
     </button>
+
+    <button type="button" class="kartu-alat" data-alat="udara">
+      <span class="ikon-alat">🌬️</span>
+      <p class="nama-alat">Sensor Udara Mikro</p>
+      <div class="garis-emas"></div>
+      <p class="ket-alat">Kualitas Udara &amp; Debu</p>
+    </button>
   </div>
 
   <footer class="jejak">桜 &middot; SAKURA MONITORING SYSTEM</footer>
@@ -159,6 +167,7 @@
   <main class="konten">
     <iframe id="rc" title="Monitoring Mobil RC" data-src="rc/index.html" hidden></iframe>
     <iframe id="inkubator" title="Monitoring Inkubator" data-src="inkubator/index.html" hidden></iframe>
+    <iframe id="udara" title="Monitoring Sensor Udara Mikro" data-src="SENSOR%20UDARA%20MIKRO/index.html" hidden></iframe>
   </main>
 </section>
 
@@ -184,7 +193,11 @@
     }
   })();
 
-  const namaTampilan = { rc:'Monitoring Mobil RC', inkubator:'Monitoring Inkubator' };
+  const namaTampilan = {
+    rc: 'Monitoring Mobil RC',
+    inkubator: 'Monitoring Inkubator',
+    udara: 'Monitoring Sensor Udara Mikro'
+  };
 
   function bukaMonitoring(nama){
     document.getElementById('gerbang').style.display = 'none';
@@ -209,8 +222,10 @@
   });
   document.getElementById('btnKembali').onclick = kembaliKeGerbang;
 
-  if(location.hash === '#rc' || location.hash === '#inkubator'){
-    bukaMonitoring(location.hash.slice(1));
+  const alatValid = ['rc', 'inkubator', 'udara'];
+  const hashAlat = location.hash.slice(1);
+  if(alatValid.includes(hashAlat)){
+    bukaMonitoring(hashAlat);
   }
 </script>
 </body>
